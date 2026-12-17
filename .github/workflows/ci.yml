@@ -1,0 +1,53 @@
+name: Backend CI
+on:
+  push:
+    branches: [ main ]
+    pull_request:
+      branches: [ main ]
+jobs:
+  backend-build-and-test:
+    name: Build & Test (Java 25)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: api_security_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d api_security_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Kodu çek (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Java 25 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Backend derle ve testleri çalıştır
+        working-directory: backend
+        run: |
+          chmod +x mvnw
+          ./mvnw --batch-mode test -Dspring.data.redis.password=
