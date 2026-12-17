@@ -2,8 +2,9 @@ name: Backend CI
 on:
   push:
     branches: [ main ]
-    pull_request:
-      branches: [ main ]
+
+  pull_request:
+    branches: [ main ]
 jobs:
   backend-build-and-test:
     name: Build & Test (Java 25)

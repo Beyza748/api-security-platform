@@ -1,0 +1,4 @@
+language: "tr-TR"
+reviews:
+  auto_review:
+    enabled: true
