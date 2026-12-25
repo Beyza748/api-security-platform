@@ -1,4 +1,4 @@
-language: "tr-TR"
+language: "tr"
 reviews:
   auto_review:
     enabled: true
