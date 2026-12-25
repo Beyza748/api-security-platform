@@ -50,7 +50,6 @@ public class AuthServiceTest {
             return u;
         });
         when(jwtService.generateToken(any(User.class))).thenReturn("jwt-token");
-        when(userRepository.count()).thenReturn(1L);
 
         AuthResponse response = authService.register(request);
 
