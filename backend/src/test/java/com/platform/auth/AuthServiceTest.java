@@ -39,7 +39,7 @@ public class AuthServiceTest {
     @DisplayName("Rol belirtilmeden kayıt yapıldığında varsayılan ANALYST atanır")
     void register_whenRoleIsNull_defaultsToAnalyst()
     {
-        var request = new RegisterRequest("ali@example.com", "12345678", "Ali Veli", null);
+        var request = new RegisterRequest("ali@example.com", "12345678", "Ali Veli");
 
         when(userRepository.existsByEmail("ali@example.com")).thenReturn(false);
         when(passwordEncoder.encode("12345678")).thenReturn("hashed-pw");
@@ -62,7 +62,7 @@ public class AuthServiceTest {
     @DisplayName("Aynı e-posta ile ikinci kayıt denemesinde 409 Conflict döner")
     void register_whenEmailExists_throwsConflict()
     {
-        var request = new RegisterRequest("ali@example.com", "12345678", "Ali Veli", Role.ADMIN);
+        var request = new RegisterRequest("ali@example.com", "12345678", "Ali Veli");
 
         when(userRepository.existsByEmail("ali@example.com")).thenReturn(true);
 

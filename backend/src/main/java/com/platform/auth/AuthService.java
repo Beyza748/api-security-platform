@@ -25,11 +25,11 @@ public class AuthService {
         String normalizedEmail = request.email().trim().toLowerCase();
         if (userRepository.existsByEmail(normalizedEmail))
         {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Bu e-posta adresi zaten kayıtlı");
         }
 
-        // Rol belirtilmezse en az yetki prensibi gereği ANALYST atanır
-        Role assignedRole = request.role() != null ? request.role() : Role.ANALYST;
+        // Açık kayıttan hiçbir zaman yüksek yetki verilmez (CWE-362 race condition önlemi)
+        Role assignedRole = Role.ANALYST;
 
         User user = User.builder()
                 .email(normalizedEmail)
@@ -49,11 +49,11 @@ public class AuthService {
     {
         String normalizedEmail = request.email().trim().toLowerCase();
         User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Bu e-posta adresi zaten kayıtlı!"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-posta veya şifre hatalı"));
 
         if (!user.isActive() ||!passwordEncoder.matches(request.password(), user.getPasswordHash()))
         {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-posta veya şifre hatalı.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-posta veya şifre hatalı");
         }
 
         String token = jwtService.generateToken(user);
@@ -63,7 +63,7 @@ public class AuthService {
     public UserProfileResponse getProfile(String email)
     {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kullanıcı bulunamadı."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kullanıcı bulunamadı"));
 
         return new UserProfileResponse(user.getId(), user.getEmail(), user.getFullName(), user.getRole());
     }

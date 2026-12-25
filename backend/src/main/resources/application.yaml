@@ -35,5 +35,5 @@ management:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:change-this-dev-jwt-secret-key-at-least-32-chars-long}
+    secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:3600000}
