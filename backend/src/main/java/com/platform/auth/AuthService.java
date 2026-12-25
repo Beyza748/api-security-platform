@@ -28,8 +28,8 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "");
         }
 
-        // Rol belirtilmezse en az yetki prensibi gereği ANALYST atanır
-        Role assignedRole = request.role() != null ? request.role() : Role.ANALYST;
+        // İlk kurulum kullanıcısı ADMIN olur; sonraki tüm açık kayıtlar en düşük yetki (ANALYST) alır
+        Role assignedRole = userRepository.count() == 0 ? Role.ADMIN : Role.ANALYST;
 
         User user = User.builder()
                 .email(normalizedEmail)
